@@ -280,8 +280,24 @@ exports.createEquipment = async (req, res) => {
 exports.updateEquipmentStatus = async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
+  const { role, site_id } = req.user;
+
+  if (!status || !['fonctionnel', 'en_panne'].includes(status)) {
+    return res.status(400).json({ message: 'Statut invalide.' });
+  }
 
   try {
+    // Multi-tenant site isolation check
+    if (role !== 'responsable') {
+      const [eqRows] = await db.query('SELECT site_id FROM equipments WHERE id = ?', [id]);
+      if (eqRows.length === 0) {
+        return res.status(404).json({ message: 'Équipement non trouvé.' });
+      }
+      if (eqRows[0].site_id !== site_id) {
+        return res.status(403).json({ message: 'Accès refusé. Vous ne pouvez modifier que les équipements de votre site.' });
+      }
+    }
+
     await db.query('UPDATE equipments SET status = ? WHERE id = ?', [status, id]);
     res.json({ id: parseInt(id), status });
   } catch (err) {
@@ -349,28 +365,35 @@ exports.createStock = async (req, res) => {
 exports.recordStockMovement = async (req, res) => {
   const { article_id, type, quantity, description } = req.body;
   const userId = req.user.id;
+  const { role, site_id } = req.user;
 
-  if (!article_id || !type || !quantity) {
-    return res.status(400).json({ message: 'Tous les champs requis ne sont pas fournis.' });
+  const parsedQty = parseInt(quantity);
+  if (!article_id || !type || isNaN(parsedQty) || parsedQty <= 0) {
+    return res.status(400).json({ message: 'Données de mouvement invalides (quantité positive requise).' });
   }
 
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
 
-    // 1. Get current stock
-    const [artRows] = await connection.query('SELECT quantity, name FROM articles WHERE id = ?', [article_id]);
+    // 1. Get current stock & verify site isolation
+    const [artRows] = await connection.query('SELECT quantity, name, site_id FROM articles WHERE id = ?', [article_id]);
     if (artRows.length === 0) {
+      await connection.rollback();
       return res.status(404).json({ message: 'Article non trouvé.' });
     }
 
     const article = artRows[0];
-    let newQty = article.quantity;
+    if (role !== 'responsable' && article.site_id !== site_id) {
+      await connection.rollback();
+      return res.status(403).json({ message: 'Accès refusé. Vous ne pouvez modifier que le stock de votre site.' });
+    }
 
+    let newQty = article.quantity;
     if (type === 'entrée') {
-      newQty += parseInt(quantity);
+      newQty += parsedQty;
     } else {
-      newQty = Math.max(0, newQty - parseInt(quantity));
+      newQty = Math.max(0, newQty - parsedQty);
     }
 
     // 2. Update stock

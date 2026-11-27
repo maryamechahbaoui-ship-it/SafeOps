@@ -74,12 +74,29 @@ exports.createTicket = async (req, res) => {
 exports.assignTechnician = async (req, res) => {
   const { id } = req.params;
   const { technician_id } = req.body;
+  const { role, site_id } = req.user;
+
+  if (role === 'technicien') {
+    return res.status(403).json({ message: 'Accès refusé. Seuls les superviseurs peuvent affecter un technicien.' });
+  }
 
   try {
-    // Verify technician role
-    const [userRows] = await db.query('SELECT role FROM users WHERE id = ?', [technician_id]);
+    // 1. Verify ticket site ownership
+    const [ticketRows] = await db.query('SELECT site_id FROM tickets WHERE id = ?', [id]);
+    if (ticketRows.length === 0) {
+      return res.status(404).json({ message: 'Ticket non trouvé.' });
+    }
+    if (role !== 'responsable' && ticketRows[0].site_id !== site_id) {
+      return res.status(403).json({ message: 'Accès refusé. Vous ne pouvez affecter que les tickets de votre site.' });
+    }
+
+    // 2. Verify technician role & site
+    const [userRows] = await db.query('SELECT role, site_id FROM users WHERE id = ?', [technician_id]);
     if (userRows.length === 0 || userRows[0].role !== 'technicien') {
       return res.status(400).json({ message: 'L\'utilisateur sélectionné n\'est pas un technicien valide.' });
+    }
+    if (role !== 'responsable' && userRows[0].site_id && userRows[0].site_id !== site_id) {
+      return res.status(400).json({ message: 'Le technicien doit appartenir au même site d\'exploitation.' });
     }
 
     await db.query(
@@ -121,7 +138,20 @@ exports.resolveTicket = async (req, res) => {
     }
 
     const ticket = tRows[0];
+    const { role, site_id, id: userId } = req.user;
+
+    // Multi-tenant site isolation & assignment checks
+    if (role !== 'responsable' && ticket.site_id !== site_id) {
+      await connection.rollback();
+      return res.status(403).json({ message: 'Accès refusé. Vous ne pouvez résoudre que les tickets de votre site.' });
+    }
+    if (role === 'technicien' && ticket.technician_id && ticket.technician_id !== userId) {
+      await connection.rollback();
+      return res.status(403).json({ message: 'Vous ne pouvez clôturer que les tickets qui vous sont affectés.' });
+    }
+
     if (ticket.status === 'resolu') {
+      await connection.rollback();
       return res.status(400).json({ message: 'Ce ticket est déjà résolu.' });
     }
 

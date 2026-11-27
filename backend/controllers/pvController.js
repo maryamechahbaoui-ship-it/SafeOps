@@ -55,12 +55,24 @@ exports.getPvs = async (req, res) => {
 
 exports.signOcpPv = async (req, res) => {
   const { id } = req.params;
+  const { role, site_id } = req.user;
+
+  // 1. Role Authorization Check (BFLA Prevention)
+  if (role !== 'superviseur' && role !== 'responsable') {
+    return res.status(403).json({ message: 'Accès refusé. Seuls les superviseurs ou responsables peuvent valider ce visa.' });
+  }
+
   const nowStr = new Date().toISOString();
 
   try {
-    const [rows] = await db.query('SELECT visa_ocp_status FROM pv_reports WHERE id = ?', [id]);
+    const [rows] = await db.query('SELECT visa_ocp_status, site_id FROM pv_reports WHERE id = ?', [id]);
     if (rows.length === 0) {
       return res.status(404).json({ message: 'Rapport non trouvé.' });
+    }
+
+    // 2. Multi-Tenant Site Ownership Check (BOLA Prevention)
+    if (role !== 'responsable' && rows[0].site_id !== site_id) {
+      return res.status(403).json({ message: 'Accès refusé. Vous ne pouvez valider que les rapports associés à votre site.' });
     }
 
     if (rows[0].visa_ocp_status === 'signe') {

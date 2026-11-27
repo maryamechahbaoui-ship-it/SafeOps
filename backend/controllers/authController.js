@@ -49,7 +49,7 @@ exports.login = async (req, res) => {
     // Set JWT token in httpOnly cookie
     res.cookie('token', token, {
       httpOnly: true,
-      secure: false, // Set to true if running under HTTPS/production SSL
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 24 * 60 * 60 * 1000 // 24 Hours
     });
@@ -115,7 +115,7 @@ exports.verifyOtp = async (req, res) => {
     // Set JWT token in httpOnly cookie
     res.cookie('token', token, {
       httpOnly: true,
-      secure: false, // Set to true if running under HTTPS/production SSL
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 24 * 60 * 60 * 1000 // 24 Hours
     });
@@ -141,7 +141,7 @@ exports.logout = async (req, res) => {
   try {
     res.clearCookie('token', {
       httpOnly: true,
-      secure: false,
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax'
     });
     res.json({ success: true, message: 'Déconnexion réussie.' });

@@ -36,12 +36,29 @@ exports.getPlannings = async (req, res) => {
 exports.assignTechnician = async (req, res) => {
   const { id } = req.params;
   const { technician_id } = req.body;
+  const { role, site_id } = req.user;
+
+  if (role === 'technicien') {
+    return res.status(403).json({ message: 'Accès refusé. Seuls les superviseurs peuvent affecter un technicien.' });
+  }
 
   try {
-    // Verify technician role
-    const [userRows] = await db.query('SELECT role, full_name FROM users WHERE id = ?', [technician_id]);
+    // 1. Verify planning site ownership
+    const [pRows] = await db.query('SELECT site_id FROM plannings WHERE id = ?', [id]);
+    if (pRows.length === 0) {
+      return res.status(404).json({ message: 'Planning non trouvé.' });
+    }
+    if (role !== 'responsable' && pRows[0].site_id !== site_id) {
+      return res.status(403).json({ message: 'Accès refusé. Vous ne pouvez affecter que les plannings de votre site.' });
+    }
+
+    // 2. Verify technician role & site
+    const [userRows] = await db.query('SELECT role, full_name, site_id FROM users WHERE id = ?', [technician_id]);
     if (userRows.length === 0 || userRows[0].role !== 'technicien') {
       return res.status(400).json({ message: 'L\'utilisateur sélectionné n\'est pas un technicien valide.' });
+    }
+    if (role !== 'responsable' && userRows[0].site_id && userRows[0].site_id !== site_id) {
+      return res.status(400).json({ message: 'Le technicien doit appartenir au même site d\'exploitation.' });
     }
 
     await db.query('UPDATE plannings SET technician_id = ? WHERE id = ?', [technician_id, id]);
@@ -62,6 +79,7 @@ exports.completePlanning = async (req, res) => {
     resultats, date_fin, heure_fin,
     pieces_utilisees 
   } = req.body;
+  const { role, site_id, id: userId } = req.user;
 
   const connection = await db.getConnection();
   try {
@@ -77,11 +95,24 @@ exports.completePlanning = async (req, res) => {
     `, [id]);
 
     if (pRows.length === 0) {
+      await connection.rollback();
       return res.status(404).json({ message: 'Planning non trouvé.' });
     }
 
     const planning = pRows[0];
+
+    // Multi-tenant site isolation & assignment checks
+    if (role !== 'responsable' && planning.site_id !== site_id) {
+      await connection.rollback();
+      return res.status(403).json({ message: 'Accès refusé pour ce site.' });
+    }
+    if (role === 'technicien' && planning.technician_id && planning.technician_id !== userId) {
+      await connection.rollback();
+      return res.status(403).json({ message: 'Vous ne pouvez clôturer que les interventions qui vous sont affectées.' });
+    }
+
     if (planning.status === 'realise') {
+      await connection.rollback();
       return res.status(400).json({ message: 'Cette intervention est déjà clôturée.' });
     }
 
