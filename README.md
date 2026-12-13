@@ -1,4 +1,4 @@
-# <p align="center">🛠️ SafeOps</p>
+# <p align="center"> SafeOps</p>
 ### <p align="center"><b>Plateforme de Gestion Centralisée des Opérations de Maintenance et de Sûreté</b></p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 ---
 
-## 📝 Présentation
+##  Présentation
 
 **SafeOps** est une application web conçue pour centraliser et digitaliser la gestion des opérations de maintenance des systèmes de vidéosurveillance et des équipements de sûreté répartis sur les différents sites du **Groupe OCP**.
 
@@ -29,7 +29,7 @@ La plateforme permet aux responsables de sûreté, superviseurs et techniciens d
 
 ---
 
-## 🎯 Objectifs du Projet
+##  Objectifs du Projet
 
 *   🟢 **Centraliser** les données de maintenance de l'ensemble des sites de production.
 *   🟢 **Assurer la traçabilité** complète des interventions (curatives et préventives).
@@ -40,43 +40,43 @@ La plateforme permet aux responsables de sûreté, superviseurs et techniciens d
 
 ---
 
-## ✨ Fonctionnalités Principales
+##  Fonctionnalités Principales
 
-### 🛡️ Authentification & Sécurité
+###  Authentification & Sécurité
 *   Session sécurisée par jeton **JWT** crypté.
 *   Authentification stockée en cookies sécurisés **`HttpOnly`** (protection anti-XSS).
 *   Contrôle d'accès basé sur les rôles (RBAC) et isolation des données stricte par site.
 
-### 🏢 Gestion des Sites & Utilisateurs
+###  Gestion des Sites & Utilisateurs
 *   Création et configuration des installations physiques.
 *   Activation / Désactivation en un clic des accès sites et des comptes utilisateurs.
 *   Console de réinitialisation sécurisée des mots de passe.
 
-### ⚙️ Référentiel des Équipements
+###  Référentiel des Équipements
 *   Fiche technique complète par équipement (numéro de série, marque, modèle, zone).
 *   Indicateur dynamique d'état de marche (Fonctionnel 🟢 / En panne 🔴).
 
-### 🚨 Maintenance Curative (Tickets)
+###  Maintenance Curative (Tickets)
 *   Création immédiate de tickets d'incidents avec niveaux de gravité.
 *   Mesure automatique des indicateurs contractuels **GTI** (Intervention) et **GTR** (Rétablissement).
 *   Affectation et suivi de résolution par technicien.
 
-### 📅 Maintenance Préventive
+###  Maintenance Préventive
 *   Calendrier interactif des visites préventives obligatoires (mensuel, trimestriel).
 *   Fiche d'émargement et check-list technique de conformité.
 
-### 📦 Gestion du Stock & Logistique
+###  Gestion du Stock & Logistique
 *   Inventaire en temps réel des pièces de rechange par site.
 *   Sortie automatique d'articles lors de la clôture des interventions.
 *   **Indicateurs d'alertes visuels** lors du franchissement de seuils de réapprovisionnement.
 
-### 📄 Édition & Signature des PV
+###  Édition & Signature des PV
 *   Génération en direct de documents PDF officiels et bilingues (bâtis via PDFKit).
 *   Stockage externe Cloud et validation par Visa électronique du superviseur OCP.
 
 ---
 
-## 📐 Architecture Technique
+##  Architecture Technique
 
 <p align="center">
   <img src="https://img.shields.io/badge/Client_React-20232A?style=flat-square&logo=react&logoColor=61DAFB" /> ➔ 
@@ -91,26 +91,26 @@ La plateforme permet aux responsables de sûreté, superviseurs et techniciens d
 
 ---
 
-## 👥 Rôles Utilisateurs
+##  Rôles Utilisateurs
 
-### 👑 Responsable Sûreté (Admin Global)
+###  Responsable Sûreté (Admin Global)
 *   Supervise l'ensemble du parc de tous les sites d'exploitation.
 *   Administre les comptes utilisateurs et configure les nouveaux sites.
 *   Audite l'historique global des mouvements de stocks.
 
-### 👔 Superviseur OCP (Local Site)
+###  Superviseur OCP (Local Site)
 *   Gère le parc de matériels et déclare les pannes de son site.
 *   Planifie les tâches et assigne les techniciens.
 *   Examine et valide numériquement les procès-verbaux d'intervention.
 
-### 🔧 Technicien EDET (Field Agent)
+###  Technicien EDET (Field Agent)
 *   Consulte son planning personnel d'interventions sur le terrain.
 *   Saisit le diagnostic de résolution et valide la conformité des contrôles.
 *   Déclare les pièces consommées lors de ses dépannages.
 
 ---
 
-## 📁 Structure du Projet
+##  Structure du Projet
 
 ```text
 safeops/
@@ -128,7 +128,7 @@ safeops/
 
 ---
 
-## ⚙️ Installation & Lancement
+##  Installation & Lancement
 
 ### 1. Cloner le Dépôt
 ```bash
@@ -136,7 +136,7 @@ git clone https://github.com/maryamechahbaoui-ship-it/SafeOps.git
 cd SafeOps
 ```
 
-### 2. Lancement Rapide (Docker Compose 🐳)
+### 2. Lancement Rapide (Docker Compose )
 Si Docker Desktop est démarré sur votre machine, lancez la construction et le démarrage des conteneurs :
 ```bash
 docker-compose up --build
@@ -164,7 +164,7 @@ npm run dev
 
 ---
 
-## 📊 Technologies & Outils
+##  Technologies & Outils
 
 | Catégorie | Outils Utilisés |
 | :--- | :--- |
@@ -177,16 +177,16 @@ npm run dev
 
 ---
 
-## 🏆 Résultats & Bénéfices
+##  Résultats & Bénéfices
 
-*   🚀 **Productivité accrue** : Remplacement des fiches papier par des formulaires instantanés et réactifs.
-*   🚀 **Calcul de SLA infalsifiable** : Horodatage précis pour le respect du GTI/GTR contractuel.
-*   🚀 **Logistique maîtrisée** : Élimination des ruptures de stocks de pièces critiques grâce aux alertes de seuil.
-*   🚀 **Archivage sécurisé** : Tous les rapports PV sont centralisés, validés électroniquement et stockés de façon pérenne dans le Cloud.
+*    **Productivité accrue** : Remplacement des fiches papier par des formulaires instantanés et réactifs.
+*    **Calcul de SLA infalsifiable** : Horodatage précis pour le respect du GTI/GTR contractuel.
+*    **Logistique maîtrisée** : Élimination des ruptures de stocks de pièces critiques grâce aux alertes de seuil.
+*    **Archivage sécurisé** : Tous les rapports PV sont centralisés, validés électroniquement et stockés de façon pérenne dans le Cloud.
 
 ---
 
-## ✍️ Auteur
+##  Auteur
 
 *   **Maryam Echahbaoui** - *Élève Ingénieure*
 *   Projet réalisé dans le cadre d'un stage d'intégration au sein du département **Sûreté Industrielle (MIG)** du **Groupe OCP**.
